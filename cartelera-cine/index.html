@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartelera de Cine · Madrid — 2026-07-28</title>
+<style>
+  :root {
+    --bg: #0b0b0f; --bg-elev: #14141b; --bg-card: #1a1a24; --bg-hover: #22222f;
+    --border: #2a2a38; --text: #eaeaf0; --text-dim: #9a9aab; --text-mute: #6a6a7a;
+    --accent: #d4a24c; --accent-soft: #f4d9a3;
+    --voesp: #6bb6ff; --fr: #ff5a5f; --classif: #ff8c42;
+    --fav-on: #f5c518; --fav-off: #4a4a58;
+    --estreno: #4ade80;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Helvetica Neue','Segoe UI',system-ui,-apple-system,sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+    -webkit-font-smoothing: antialiased; padding-bottom: 80px; }
+  header { background: linear-gradient(180deg,#000 0%,var(--bg-elev) 100%);
+    border-bottom: 1px solid var(--border); padding: 20px 20px 12px;
+    position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+  .title-row { display: flex; align-items: baseline; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; max-width: 1400px; margin: 0 auto; }
+  h1 { font-family: 'Georgia','Times New Roman',serif; font-weight: 700;
+    font-size: 26px; letter-spacing: -0.5px; color: var(--accent-soft); }
+  h1 span { color: var(--text-dim); font-weight: 400; font-style: italic; }
+  .meta { color: var(--text-mute); font-size: 12px; }
+  .tabs { display: flex; gap: 4px; max-width: 1400px; margin: 14px auto 0;
+    border-bottom: 1px solid var(--border); }
+  .tab { background: transparent; color: var(--text-dim); border: none;
+    padding: 10px 18px; font-size: 15px; font-weight: 500; cursor: pointer;
+    border-bottom: 2px solid transparent; transition: all 0.2s; letter-spacing: 0.3px;
+    font-family: inherit; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab .count { color: var(--text-mute); font-size: 12px; margin-left: 6px; }
+  .filters { max-width: 1400px; margin: 0 auto; padding: 14px 20px;
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    border-bottom: 1px solid var(--border); background: var(--bg-elev); }
+  .filter-group { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .filter-label { color: var(--text-mute); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 1px; margin-right: 6px; }
+  .chip { background: transparent; color: var(--text-dim); border: 1px solid var(--border);
+    padding: 5px 11px; border-radius: 20px; font-size: 13px; cursor: pointer;
+    transition: all 0.15s; font-family: inherit; }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+  .chip.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 500; }
+  .chip.fr-chip.active { background: var(--fr); border-color: var(--fr); color: #fff; }
+  .chip.esp-chip.active { background: var(--voesp); border-color: var(--voesp); color: #fff; }
+  .chip.fav-chip.active { background: var(--fav-on); border-color: var(--fav-on); color: #000; }
+  .search-input { background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 12px; border-radius: 20px; font-size: 13px;
+    font-family: inherit; width: 220px; transition: all 0.15s; }
+  .search-input:focus { outline: none; border-color: var(--accent); background: var(--bg-hover); }
+  .search-input::placeholder { color: var(--text-mute); }
+  main { max-width: 1400px; margin: 0 auto; padding: 20px; }
+  .films-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(340px,1fr)); gap: 14px; }
+  .film-card { background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden; display: flex; flex-direction: row;
+    transition: transform 0.2s, border-color 0.2s; position: relative; min-height: 150px; }
+  .film-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .film-card.hidden { display: none; }
+  .poster-wrap { position: relative; width: 100px; flex-shrink: 0; background: #000; overflow: hidden; }
+  .poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .poster-placeholder { width: 100%; height: 100%; display: flex; align-items: center;
+    justify-content: center; background: linear-gradient(135deg,#2a2a3a 0%,#1a1a24 100%);
+    color: var(--text-mute); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
+    text-align: center; padding: 8px; line-height: 1.3; }
+  .fav-btn { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px;
+    border-radius: 50%; background: rgba(0,0,0,0.6); border: none; color: var(--fav-off);
+    font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; backdrop-filter: blur(6px); z-index: 2; padding: 0; }
+  .fav-btn:hover { color: var(--fav-on); background: rgba(0,0,0,0.8); }
+  .fav-btn.on { color: var(--fav-on); }
+  .badges { position: absolute; bottom: 4px; left: 4px; display: flex;
+    flex-direction: column; gap: 2px; align-items: flex-start; z-index: 2; }
+  .badge { padding: 2px 5px; border-radius: 3px; font-size: 9px; font-weight: 700;
+    letter-spacing: 0.5px; text-transform: uppercase; backdrop-filter: blur(6px); }
+  .badge.voesp { background: rgba(107,182,255,0.9); color: #fff; }
+  .badge.fr { background: rgba(255,90,95,0.95); color: #fff; }
+  .badge.classif { background: rgba(255,140,66,0.9); color: #fff; }
+  .badge.estreno { background: rgba(74,222,128,0.9); color: #000; }
+  .film-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+  .film-title { font-family: 'Georgia',serif; font-size: 15px; font-weight: 700;
+    line-height: 1.2; color: var(--text); }
+  .film-title .orig { display: block; font-size: 11px; color: var(--text-mute);
+    font-style: italic; font-weight: 400; margin-top: 2px; }
+  .film-meta { color: var(--text-dim); font-size: 12px; display: flex;
+    flex-wrap: wrap; gap: 3px 8px; }
+  .film-meta .director { color: var(--accent-soft); font-style: italic; }
+  .sessions { margin-top: 4px; display: flex; flex-direction: column; gap: 4px; }
+  .venue { display: flex; flex-direction: column; gap: 2px; padding: 5px 8px;
+    background: var(--bg-elev); border-radius: 5px; border-left: 2px solid var(--accent); }
+  .venue-name { font-size: 11px; color: var(--accent); font-weight: 600; letter-spacing: 0.2px; }
+  .venue-times { color: var(--text-dim); font-size: 11px; font-variant-numeric: tabular-nums; line-height: 1.4; }
+  .venue-note { color: var(--text-mute); font-size: 10px; font-style: italic; }
+  .release-date { display: inline-block; background: var(--accent); color: #000;
+    padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+  .release-date.tbd { background: var(--bg-hover); color: var(--text-dim); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .note-summer { background: rgba(255,140,66,0.1); border-left: 3px solid var(--classif);
+    padding: 12px 16px; margin-bottom: 20px; border-radius: 4px; color: var(--accent-soft); font-size: 13px; }
+  .note-summer strong { color: var(--classif); }
+  .venues-list { color: var(--text-mute); font-size: 12px; margin-top: 6px; }
+  .no-results { padding: 60px 20px; text-align: center; color: var(--text-mute); font-style: italic; }
+  @media (max-width: 600px) {
+    h1 { font-size: 20px; }
+    .films-grid { grid-template-columns: 1fr; gap: 10px; }
+    .poster-wrap { width: 80px; }
+    .film-title { font-size: 14px; }
+    main { padding: 14px 10px; }
+    .filters { padding: 10px; gap: 8px; }
+    .search-input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-row">
+    <h1>Cartelera de Cine <span>· Madrid</span></h1>
+    <div class="meta">Generada el 28/07/2026 · v2</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="cartelera">Cartelera <span class="count" id="count-cartelera">0</span></button>
+    <button class="tab" data-tab="proximamente">Próximamente <span class="count" id="count-prox">0</span></button>
+  </div>
+</header>
+
+<div class="filters">
+  <input type="search" class="search-input" id="search-input" placeholder="Buscar título o director…">
+  <div class="filter-group">
+    <span class="filter-label">Día</span>
+    <button class="chip active" data-day="all">Todos</button>
+    <button class="chip" data-day="lun">Lun 27</button>
+    <button class="chip" data-day="mar">Mar 28</button>
+    <button class="chip" data-day="mie">Mié 29</button>
+    <button class="chip" data-day="jue">Jue 30</button>
+    <button class="chip" data-day="vie">Vie 31</button>
+    <button class="chip" data-day="sab">Sáb 1</button>
+    <button class="chip" data-day="dom">Dom 2</button>
+  </div>
+  <div class="filter-group">
+    <button class="chip fr-chip" data-filter="fr">🇫🇷 Solo FR</button>
+    <button class="chip esp-chip" data-filter="esp">🇪🇸 Solo ESP</button>
+    <button class="chip fav-chip" data-filter="fav">★ Favoritos</button>
+  </div>
+</div>
+
+<main>
+
+<!-- ============ CARTELERA ============ -->
+<div class="tab-panel active" id="panel-cartelera">
+  <div class="note-summer">
+    <strong>Nota fin de julio :</strong> algunas salas están de vacaciones o no publican programación actualmente — Institut Français (cine de verano hasta el 24/07), Cineteca Madrid (reabre en septiembre). Cines Verdi y Embajadores rattrapés manuellement le 28/07 (via navigateur). Cinesa et Sala Equis (programmation PDF mensuel) toujours non intégrés — vérifier directement sur leur site.
+  </div>
+  <div id="films-cartelera" class="films-grid"></div>
+  <div id="no-results-cartelera" class="no-results" style="display:none">Ningún resultado con estos filtros.</div>
+</div>
+
+<!-- ============ PRÓXIMAMENTE ============ -->
+<div class="tab-panel" id="panel-proximamente">
+  <div id="films-prox" class="films-grid"></div>
+  <div id="no-results-prox" class="no-results" style="display:none">Ningún resultado con estos filtros.</div>
+</div>
+
+</main>
+
+<script>
+// ============ DATOS ============
+// Formato: {titulo, tituloOrig?, director, duracion?, clasif?, esFR?, esVOesp?, poster?, dias:{lun,mar,mie,jue,vie,sab,dom}, salas:[{nombre, horarios, nota?}]}
+// dias sirve para el filtro (marca qué días de la semana pasa)
+
+const cartelera = [
+  {
+    titulo: "La Odisea",
+    tituloOrig: "The Odyssey",
+    director: "Christopher Nolan",
+    duracion: "173 min",
+    clasif: "+16",
+    poster: "https://www.cinesrenoir.com/media/Peliculas/Cartel/Cartel_04JUN_LAODISEA.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Cines Renoir Princesa", horarios:"Lun 27: 15:50, 17:50, 19:00, 19:30, 20:00, 21:00"},
+      {nombre:"Renoir Retiro", horarios:"Vie 24 → Mar 28: 16:00, 18:30, 19:15, 21:30, 22:30"},
+      {nombre:"Golem Madrid", horarios:"Lun 27: 16:30, 18:15, 20:00"},
+      {nombre:"Cine Paz", horarios:"Lun-Jue: 17:00 (70mm) · 20:30 (VOSE)"},
+      {nombre:"Yelmo Cines Ideal", horarios:"Diario VOSE: 15:45, 16:45, 17:00, 18:00, 18:20, 19:05, 19:10, 20:05, 21:40"},
+      {nombre:"Cines Verdi", horarios:"Mar 28 VOSE: 20:10 · Mié 29 VOSE: 16:00, 18:00, 20:10 · Jue 30 VOSE: 16:00, 18:00, 20:10"},
+      {nombre:"Cines Embajadores", horarios:"Mar 28: 16:00, 18:00, 20:00 · VOSE 21:15 · Mié 29 VOSE: 16:00, 18:00, 19:20, 21:15 · doblada 20:20 · Jue 30 VOSE: 16:00, 18:00, 19:15, 21:00"}
+    ]
+  },
+  {
+    titulo: "El día de la revelación",
+    tituloOrig: "Disclosure Day",
+    director: "Steven Spielberg",
+    duracion: "145 min",
+    clasif: "+12",
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa8309e287b6a9937a9056794979929b0d994d7cb0244506ea87665540d6.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Cines Renoir Princesa", horarios:"Lun 27: 16:15, 21:20"},
+      {nombre:"Renoir Retiro", horarios:"Vie 24: 22:30"},
+      {nombre:"Cine Paz", horarios:"Lun-Jue VOSE: 21:45"},
+      {nombre:"Yelmo Cines Ideal", horarios:"Diario VOSE: 21:20"},
+      {nombre:"Sala Equis", horarios:"Ciclo — ver programación PDF", nota:"Ciclo dedicado"},
+      {nombre:"Cines Verdi", horarios:"Mar 28 VOSE: 21:15"}
+    ]
+  },
+  {
+    titulo: "El drama",
+    tituloOrig: "The Drama",
+    director: "Kristoffer Borgli",
+    duracion: "106 min",
+    clasif: "+16",
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa833c26769a2d0f648f239a18f56e93a09c45c7c77c2bf1a8ee48c54930.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Cines Renoir Princesa", horarios:"Lun 27: 15:50, 17:50, 19:50, 21:50"},
+      {nombre:"Cine Paz", horarios:"Lun-Jue VOSE: 21:45"},
+      {nombre:"Yelmo Cines Ideal", horarios:"Diario VOSE: 22:20"},
+      {nombre:"Cines Verdi", horarios:"Mar 28 VOSE: 21:15 · Mié 29 VOSE: 21:15 · Jue 30 VOSE: 21:15"},
+      {nombre:"Cines Embajadores", horarios:"Mar 28 VOSE: 22:30 · Mié 29 VOSE: 16:10"}
+    ]
+  },
+  {
+    titulo: "Obsession",
+    director: "Curry Barker",
+    duracion: "108 min",
+    clasif: "+18",
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa83ff7ee6f6d82de986b738cc661278e7a30ccd2f1e4538348bdd98f544.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Cines Renoir Princesa", horarios:"Lun 27: 16:00, 17:40, 19:45, 21:50"},
+      {nombre:"Yelmo Cines Ideal", horarios:"Diario VOSE: 15:45, 16:10, 18:00, 18:40, 20:15, 22:45"},
+      {nombre:"Cines Verdi", horarios:"Mar 28 VOSE: 20:40, 22:10 · Mié 29 VOSE: 22:35 · Jue 30 VOSE: 22:35"},
+      {nombre:"Cines Embajadores", horarios:"Mar 28 VOSE: 20:45, 22:30 · Mié 29 VOSE: 20:10, 22:30 · Jue 30 VOSE: 22:10"}
+    ]
+  },
+  {
+    titulo: "Omaha",
+    director: "Cole Webley",
+    duracion: "79 min",
+    clasif: "+12",
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa83baa545683d79636446d132a572660ed5746d8df391a20c434057f6a7.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Cines Renoir Princesa", horarios:"Lun 27: 16:00, 18:05, 19:45"},
+      {nombre:"Golem Madrid", horarios:"Lun 27 VOSE: 16:10, 18:15, 20:15, 22:15"},
+      {nombre:"Artistic Metropol", horarios:"Mar 28, Mié 29: 16:00 (doblada)"},
+      {nombre:"Cine Paz", horarios:"Lun-Mié: 16:15 · VOSE 21:45"},
+      {nombre:"Yelmo Cines Ideal", horarios:"Diario VOSE: 16:00, 20:30"},
+      {nombre:"Pequeño Cine Estudio", horarios:"Vie 24 19:10 · Sáb 25 17:30 · Dom 26 19:30 · Mié 29 17:30 · Jue 30 19:10"},
+      {nombre:"Cines Embajadores", horarios:"Mar 28: 16:10 · doblada 19:10 · Mié 29 VOSE: 16:00"}
+    ]
+  },
+  {
+    titulo: "El anfitrión",
+    tituloOrig: "The Birthday Party",
+    director: "Miguel Ángel Jiménez",
+    duracion: "103 min",
+    clasif: "+16",
+    esVOesp: true,
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa83ac82fee19306064cc0ad6d0a08ee03440b56c2dea86876254f45aa55.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Cines Renoir Princesa", horarios:"Lun 27: 16:00, 20:00, 22:10"},
+      {nombre:"Cine Paz", horarios:"Lun-Jue: 17:00, 19:15", nota:"Estreno"},
+      {nombre:"Cines Verdi", horarios:"Mar 28 VOSE: 20:10 · Mié 29 VOSE: 16:00, 20:35 · Jue 30 VOSE: 16:00, 20:35"}
+    ]
+  },
+  {
+    titulo: "La última travesía",
+    director: "Brandt Andersen",
+    duracion: "104 min",
+    clasif: "+16",
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa832259fe8ae60b060f5add0d94286f356351fc60d3a5e58db0174bfb0e.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Cines Renoir Princesa", horarios:"Lun 27: 18:00, 22:00"}
+    ]
+  },
+  {
+    titulo: "Backrooms: Liquidación total (versión extendida)",
+    director: "Kane Parsons",
+    duracion: "126 min",
+    clasif: "+16",
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa83186becfb5f5e9996a19758e2af6f41d33fc78627a975c1013a9e6c45.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Cines Renoir Princesa", horarios:"Lun 27: 21:50"},
+      {nombre:"Artistic Metropol", horarios:"Estreno 31/07"},
+      {nombre:"Círculo de Bellas Artes", horarios:"Mié 29 21:30 · Jue 30 21:15 · Vie 31 17:00, 19:30, 22:00", nota:"Estreno"},
+      {nombre:"Yelmo Cines Ideal", horarios:"Diario VOSE: 22:25"},
+      {nombre:"Sala Equis", horarios:"Ciclo Backrooms", nota:"Ver PDF programación"}
+    ]
+  },
+  {
+    titulo: "Un taxi en Tokio",
+    director: "Yoji Yamada",
+    duracion: "103 min",
+    clasif: "+12",
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa83b4baab17cc9503070e28d6f0169ee4daeda484b9818c389852af88ab.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Cines Renoir Princesa", horarios:"Lun 27: 16:00, 18:00"},
+      {nombre:"Cine Paz", horarios:"Lun-Mié: 17:55 · Jue 30: 18:30"},
+      {nombre:"Cines Verdi", horarios:"Mié 29 VOSE: 18:00 · Jue 30 VOSE: 16:00, 18:00"}
+    ]
+  },
+  {
+    titulo: "Nicky, la aprendiz de bruja",
+    director: "Hayao Miyazaki",
+    duracion: "103 min",
+    clasif: "Apta",
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa83c7182f4655a27a525bf6eae41cd1b8b1390f1a83be378d6942b21aec.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Cines Renoir Princesa", horarios:"Lun 27: 15:50"},
+      {nombre:"Cines Verdi", horarios:"Mié 29 VOSE: 22:00 · Jue 30 VOSE: 22:00"},
+      {nombre:"Cines Embajadores", horarios:"Mar 28 VOSE: 22:40 · Mié 29 VOSE: 22:40 · Jue 30 VOSE: 22:30"}
+    ]
+  },
+  {
+    titulo: "En el camino",
+    director: "David Pablos",
+    duracion: "93 min",
+    clasif: "+18",
+    esVOesp: true,
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa83108d922a6a8a102616d7b04f90fc42d463b5f535fa7a7b3bba301634.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Cines Renoir Princesa", horarios:"Lun 27: 20:00"},
+      {nombre:"Cines Embajadores", horarios:"Mar 28: 22:00"}
+    ]
+  },
+  {
+    titulo: "A 500 millas de casa",
+    tituloOrig: "500 Miles",
+    director: "Morgan Matthews",
+    duracion: "101 min",
+    clasif: "+12",
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa832e43f5b0470180cc92b0738329259ad68417d05e7d4a56ea02e98158.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Cines Renoir Princesa", horarios:"Lun 27: 16:00, 18:00"}]
+  },
+  {
+    titulo: "El mensaje",
+    director: "Iván Fund",
+    duracion: "91 min",
+    clasif: "+7",
+    esVOesp: true,
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa83b8538f45a1862ba8af53f661dc694e61559c55fc55f7fab22f1c7df9.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Renoir Plaza de España", horarios:"Lun 27: 16:00, 18:25, 20:15, 22:40"},
+      {nombre:"Cine Paz", horarios:"Lun-Mié: 20:00, 21:55 · Jue: 20:30, 22:15", nota:"Estreno"}
+    ]
+  },
+  {
+    titulo: "El sueño americano",
+    director: "Anthony Marciano",
+    duracion: "126 min",
+    clasif: "+12",
+    esFR: true,
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa83a8e1da699be80c1962d7d725491bc1536301942e5dbae1a90c4131c9.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Renoir Plaza de España", horarios:"Lun 27: 16:00, 17:50, 20:15, 22:05"},
+      {nombre:"Renoir Retiro", horarios:"Vie 24 → Mar 28: 15:45, 18:15, 20:45"}
+    ]
+  },
+  {
+    titulo: "La copia perfecta",
+    director: "Jean-Paul Salomé",
+    duracion: "128 min",
+    clasif: "+16",
+    esFR: true,
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa8331fb9d3f5a1779ff2b2ab7ef45fdda4d36313be65689d98b16d69038.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Renoir Plaza de España", horarios:"Lun 27: 15:50, 18:15, 20:40"},
+      {nombre:"Renoir Retiro", horarios:"Vie 24 → Mar 28: 15:45, 18:15, 20:45"},
+      {nombre:"Cine Paz", horarios:"Lun-Mié: 17:00, 19:25 · Jue: 16:00, 17:40"},
+      {nombre:"Artistic Metropol", horarios:"Mar 28 21:45 (VOSE)"},
+      {nombre:"Círculo de Bellas Artes", horarios:"Finalizado 16-19/07"},
+      {nombre:"Cines Embajadores", horarios:"Mar 28: 18:10 (doblada)"}
+    ]
+  },
+  {
+    titulo: "Los músicos",
+    director: "Grégory Magne",
+    duracion: "102 min",
+    clasif: "+7",
+    esFR: true,
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa83c56c1c75b1a6190b244f2d67b7eab231fdfa2240c49015e383db9174.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Renoir Plaza de España", horarios:"Lun 27: 15:50, 20:10"},
+      {nombre:"Renoir Retiro", horarios:"Vie 24: 15:45"},
+      {nombre:"Cine Paz", horarios:"Lun-Jue: 17:20, 19:25"}
+    ]
+  },
+  {
+    titulo: "Hombres de acero (Wasteman)",
+    director: "Calum Macdiarmid",
+    duracion: "90 min",
+    clasif: "+18",
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa839c6a91310ced7d2ace3bad6380c7b6dfd88f80ed692d347ef102b404.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Renoir Plaza de España", horarios:"Lun 27: 22:00"}]
+  },
+  {
+    titulo: "Truman",
+    director: "Cesc Gay",
+    duracion: "108 min",
+    clasif: "+12",
+    esVOesp: true,
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa8347797868d01a2453f9e8bc03f8861d4a28b6abd5af716cb1d7526d54.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Renoir Plaza de España", horarios:"Lun 27: 19:00", nota:"40 aniversario Renoir"}]
+  },
+  {
+    titulo: "Un poeta",
+    director: "Simon Mesa Soto",
+    duracion: "123 min",
+    clasif: "+16",
+    esVOesp: true,
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa833fe40dc532766d4edd5f8bd99d62c174bf9a25ca7373e14deb0efcab.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Renoir Plaza de España", horarios:"Lun 27: 17:50, 22:10"}]
+  },
+  {
+    titulo: "Viaje al país de los blancos",
+    director: "Dani Sancho",
+    duracion: "110 min",
+    clasif: "+12",
+    esVOesp: true,
+    poster: "https://media.pillalas.com/imagenes/726afb526abffa83da9af8c08848b34e2f4e2578b0fb426e15c8edd6eeb68e446c43317f.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Renoir Plaza de España", horarios:"Lun 27: 16:10"},
+      {nombre:"Cines Verdi", horarios:"Mié 29 VOSE: 18:00 · Jue 30 VOSE: 18:00"}
+    ]
+  },
+  {
+    titulo: "Apuntes para una ficción consentida",
+    director: "Ana Serret",
+    duracion: "79 min",
+    esVOesp: true,
+    poster: "https://artisticmetropol.es/wp-content/uploads/2026/07/APUNTES-600x900_c.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Golem Madrid", horarios:"Lun 27 VOSE: 18:30 · 22:15"},
+      {nombre:"Artistic Metropol", horarios:"En cartel"}
+    ]
+  },
+  {
+    titulo: "Lady Nazca",
+    poster: "",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Golem Madrid", horarios:"Lun 27 VOSE: 16:10, 20:15"}]
+  },
+  {
+    titulo: "Caso 137",
+    poster: "",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Golem Madrid", horarios:"Lun 27 VOSE: 16:10"}]
+  },
+  {
+    titulo: "La luz",
+    poster: "",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Golem Madrid", horarios:"Lun 27: 21:30"}]
+  },
+  {
+    titulo: "Las corrientes",
+    director: "Milagros Mumenthaler",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Golem Madrid", horarios:"Lun 27: 16:10, 18:15, 20:15, 22:15"}]
+  },
+  {
+    titulo: "Amor en toda la cara",
+    director: "Gerald B. Fillmore",
+    duracion: "95 min",
+    esVOesp: true,
+    poster: "https://artisticmetropol.es/wp-content/uploads/2026/07/AMORENTODALACARA_CARTEL_ESP-600x900_c.png",
+    dias: {mar:1, mie:1},
+    salas: [{nombre:"Artistic Metropol", horarios:"Mar 28: 20:00 · Mié 29: 20:00"}]
+  },
+  {
+    titulo: "Cosas que no olvidaré",
+    director: "Alessandro Aronadio",
+    duracion: "115 min",
+    poster: "https://artisticmetropol.es/wp-content/uploads/2026/07/cosas-que-no-olividare-600x900_c.jpg",
+    dias: {mie:1},
+    salas: [{nombre:"Artistic Metropol", horarios:"Mié 29: 18:00 (doblada al español)"}]
+  },
+  {
+    titulo: "9 Lunas",
+    director: "Patricia Ortega",
+    duracion: "98 min",
+    esVOesp: true,
+    poster: "https://artisticmetropol.es/wp-content/uploads/2026/07/3-90767x1-uzyes-scaled-600x900_c.jpg",
+    dias: {mie:1},
+    salas: [{nombre:"Artistic Metropol", horarios:"Mié 29: 16:00"}]
+  },
+  {
+    titulo: "Akira",
+    director: "Katsuhiro Ōtomo",
+    duracion: "124 min (1988)",
+    poster: "https://artisticmetropol.es/wp-content/uploads/2026/06/AKIRA-POSTER-BAJA-scaled-1-600x900_c.jpg",
+    dias: {mar:1},
+    salas: [{nombre:"Artistic Metropol", horarios:"Mar 28: 17:50 (doblada) · 20:00 (doblada)"}]
+  },
+  {
+    titulo: "The Furious",
+    duracion: "113 min",
+    poster: "https://artisticmetropol.es/wp-content/uploads/2026/06/The-Furious-Poster-Es-Vertical-scaled-1-600x900_c.jpg",
+    dias: {mar:1, mie:1},
+    salas: [{nombre:"Artistic Metropol", horarios:"Mar 28: 16:00 (VOSE) · Mié 29: 16:00 (VOSE)"}]
+  },
+  {
+    titulo: "Calle Málaga",
+    director: "Maryam Touzani",
+    duracion: "116 min",
+    poster: "https://artisticmetropol.es/wp-content/uploads/2026/04/calle-malaga-scaled-f48d7540-600x900_c.jpg",
+    dias: {lun:1, mar:1, mie:1, jue:1},
+    salas: [{nombre:"Artistic Metropol", horarios:"En cartel"}]
+  },
+  {
+    titulo: "Shock Waves",
+    duracion: "88 min (1977)",
+    dias: {lun:1},
+    salas: [{nombre:"Artistic Metropol", horarios:"Lun 27: 22:00 (VOSE)"}]
+  },
+  {
+    titulo: "La venganza de los zombies",
+    duracion: "90 min (1974)",
+    dias: {mar:1},
+    salas: [{nombre:"Artistic Metropol", horarios:"Mar 28: 22:00 (VOSE)"}]
+  },
+  {
+    titulo: "La casa del bosque (episodios 1-4 y 5-7)",
+    tituloOrig: "La Maison des Bois",
+    director: "Maurice Pialat",
+    esFR: true,
+    dias: {mie:1, jue:1},
+    salas: [{nombre:"Círculo de Bellas Artes", horarios:"Mié 29 18:00 (ep. 1-4) · Jue 30 18:00 (ep. 5-7)", nota:"Ciclo"}]
+  },
+  {
+    titulo: "Couture",
+    director: "Alice Winocour",
+    duracion: "106 min",
+    clasif: "Coproducción FR-USA",
+    esFR: true,
+    dias: {jue:1},
+    salas: [{nombre:"Pequeño Cine Estudio", horarios:"Jue 30: 21:30"}]
+  },
+  {
+    titulo: "Día de caza",
+    director: "Pedro Aguilera",
+    duracion: "94 min",
+    esVOesp: true,
+    dias: {mar:1, jue:1},
+    salas: [
+      {nombre:"Pequeño Cine Estudio", horarios:"Jue 30: 17:30"},
+      {nombre:"Cines Embajadores", horarios:"Mar 28: 16:00, 17:50"}
+    ]
+  },
+  {
+    titulo: "Andy",
+    director: "Román Parrado",
+    duracion: "107 min",
+    esVOesp: true,
+    dias: {dom:1},
+    salas: [{nombre:"Pequeño Cine Estudio", horarios:"Dom 26: 17:30", nota:"Preestreno Málaga 2026"}]
+  },
+  {
+    titulo: "La mujer de la fila",
+    director: "Benjamín Ávila",
+    duracion: "105 min",
+    esVOesp: true,
+    dias: {mie:1},
+    salas: [{nombre:"Pequeño Cine Estudio", horarios:"Mié 29: 19:15"}]
+  },
+  {
+    titulo: "El mal",
+    director: "Juanma Bajo Ulloa",
+    duracion: "120 min",
+    esVOesp: true,
+    dias: {mie:1},
+    salas: [{nombre:"Pequeño Cine Estudio", horarios:"Mié 29: 21:15"}]
+  },
+  {
+    titulo: "Hermanos",
+    director: "Carol y Marina Rodríguez Colás",
+    duracion: "84 min",
+    esVOesp: true,
+    dias: {jue:1},
+    salas: [{nombre:"Pequeño Cine Estudio", horarios:"Jue 30: 20:40"}]
+  },
+  {
+    titulo: "Iván & Hadoum",
+    director: "Ian de la Rosa",
+    duracion: "101 min",
+    esVOesp: true,
+    dias: {},
+    salas: [{nombre:"Pequeño Cine Estudio", horarios:"Vie 24 22:15", nota:"Premiere Berlín 2026 - Panorama"}]
+  },
+  {
+    titulo: "Tres de más",
+    director: "Mar Olid",
+    esVOesp: true,
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Yelmo Cines Ideal", horarios:"Diario: 15:50, 18:15 (versión española)"}]
+  },
+  {
+    titulo: "Posesión infernal: En llamas",
+    tituloOrig: "Evil Dead Burn",
+    director: "Sébastien Vaniček",
+    clasif: "+18",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Yelmo Cines Ideal", horarios:"Diario VOSE: 16:05, 17:30, 18:30, 19:50, 22:40"}]
+  },
+  {
+    titulo: "Supergirl",
+    director: "Craig Gillespie",
+    clasif: "+12",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Yelmo Cines Ideal", horarios:"Diario VOSE: 15:55"}]
+  },
+  {
+    titulo: "Toy Story 5",
+    director: "Andrew Stanton, McKenna Harris",
+    clasif: "Apta",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Yelmo Cines Ideal", horarios:"Diario VOSE: 16:00, 16:05, 18:15, 18:20"},
+      {nombre:"Cines Embajadores", horarios:"Mar-Jue: 16:00 (doblada)"}
+    ]
+  },
+  {
+    titulo: "Minions & Monsters",
+    director: "Pierre Coffin, Patrick Delage",
+    clasif: "Apta",
+    esFR: true,
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Yelmo Cines Ideal", horarios:"Diario VOSE: 15:50, 17:00, 18:20, 19:15"},
+      {nombre:"Cines Embajadores", horarios:"Mar 28: 16:15, 18:10 (doblada) · Mié 29: 16:00, 18:10 (doblada) · Jue 30: 18:00 (doblada)"}
+    ]
+  },
+  {
+    titulo: "Vaiana",
+    tituloOrig: "Moana",
+    director: "Thomas Kail",
+    clasif: "+7",
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [{nombre:"Yelmo Cines Ideal", horarios:"Diario VOSE: 17:00, 17:15, 19:40, 19:45, 22:05"}]
+  },
+  {
+    titulo: "Haciendo amigos",
+    director: "David Marqués",
+    clasif: "+12",
+    esVOesp: true,
+    dias: {lun:1, mar:1, mie:1, jue:1, vie:1, sab:1, dom:1},
+    salas: [
+      {nombre:"Yelmo Cines Ideal", horarios:"Diario: 16:05, 17:50, 22:15 (versión española)"},
+      {nombre:"Cines Embajadores", horarios:"Mar 28: 16:00, 18:00, 20:35"}
+    ]
+  },
+  // ============ Rattrapage Cines Verdi / Cines Embajadores (v2, ajouté 2026-07-28) ============
+  {
+    titulo: "Spider-Man: Brand New Day",
+    director: "Destin Daniel Cretton, Zay Bond",
+    duracion: "144 min",
+    dias: {mie:1, jue:1},
+    salas: [
+      {nombre:"Cines Verdi", horarios:"Mié 29 VOSE: 16:00, 19:10, 22:00 · Jue 30 VOSE: 16:00, 19:10, 22:00"},
+      {nombre:"Cines Embajadores", horarios:"Mié 29 VOSE: 20:00, 19:00, 22:00 · doblada 16:10, 17:35 · Jue 30 VOSE: 19:00, 22:00 · doblada 18:15, 21:15, 16:10"}
+    ]
+  },
+  {
+    titulo: "Atrapa el millón",
+    tituloOrig: "Le million",
+    director: "Grégoire Vigneron",
+    duracion: "88 min",
+    esFR: true,
+    dias: {mie:1, jue:1},
+    salas: [
+      {nombre:"Cines Verdi", horarios:"Mié 29 VOSE: 16:15, 18:45, 20:05 · Jue 30 VOSE: 16:15, 18:45, 20:05", nota:"Séance à prix réduit 'Fiesta del Espectador' aussi le Mar 28 (billets pas encore en vente au moment du scraping)"}
+    ]
+  },
+  {
+    titulo: "Magallanes",
+    tituloOrig: "Magellan",
+    director: "Lav Diaz",
+    duracion: "160 min",
+    dias: {mar:1},
+    salas: [
+      {nombre:"Cines Verdi", horarios:"Mar 28: horario non confirmé au moment du scraping", nota:"Vérifier directement sur le site — aucune séance affichée le 28/07"}
+    ]
+  },
+  {
+    titulo: "Ni contigo ni sin mí",
+    director: "María Ruiz",
+    duracion: "81 min",
+    esVOesp: true,
+    dias: {mar:1},
+    salas: [{nombre:"Cines Verdi", horarios:"Mar 28: 22:45"}]
+  },
+  {
+    titulo: "La vida es Verdi",
+    director: "Berta García Lacht",
+    duracion: "95 min",
+    dias: {mie:1},
+    salas: [{nombre:"Cines Verdi", horarios:"Mié 29 VOSE: 16:00", nota:"Documental sur le centenaire des Cines Verdi (Barcelone)"}]
+  },
+  {
+    titulo: "Pioneras: Solo querían jugar",
+    director: "Marta Díaz de Lope Díaz",
+    duracion: "106 min",
+    dias: {mar:1, mie:1, jue:1},
+    salas: [{nombre:"Cines Embajadores", horarios:"Mar 28: 20:00 · Mié 29: 18:00 · Jue 30: 17:50"}]
+  },
+  {
+    titulo: "Mother Mary",
+    director: "David Lowery",
+    duracion: "112 min",
+    dias: {mar:1},
+    salas: [{nombre:"Cines Embajadores", horarios:"Mar 28 VOSE: 20:15"}]
+  },
+  {
+    titulo: "Terciopelo azul",
+    tituloOrig: "Blue Velvet",
+    director: "David Lynch",
+    duracion: "120 min (1986)",
+    dias: {mie:1},
+    salas: [{nombre:"Cines Embajadores", horarios:"Mié 29 VOSE: 22:15", nota:"Reposición"}]
+  },
+  {
+    titulo: "Dos en la carretera",
+    tituloOrig: "Two for the Road",
+    director: "Stanley Donen",
+    duracion: "111 min (1967)",
+    dias: {jue:1},
+    salas: [{nombre:"Cines Embajadores", horarios:"Jue 30 VOSE: 20:00", nota:"Ciclo Nací en el Mediterráneo"}]
+  },
+  {
+    titulo: "Música en la oscuridad: A rush of blood to the head songs",
+    duracion: "80 min",
+    dias: {jue:1},
+    salas: [{nombre:"Cines Embajadores", horarios:"Jue 30: 20:00", nota:"Sesión inmersiva sin estímulos visuales · Venta anticipada"}]
+  },
+  {
+    titulo: "Clásicos al detalle: Psicosis",
+    duracion: "240 min",
+    dias: {jue:1},
+    salas: [{nombre:"Cines Embajadores", horarios:"Jue 30: 10:00", nota:"Taller de análisis fílmico · mínimo 10 personas"}]
+  },
+  {
+    titulo: "Mulholland Drive",
+    director: "David Lynch",
+    duracion: "147 min (2001)",
+    dias: {jue:1},
+    salas: [{nombre:"Cines Embajadores", horarios:"Jue 30 VOSE: 22:30"}]
+  },
+  {
+    titulo: "Erupcja",
+    director: "Pete Ohs",
+    duracion: "71 min",
+    dias: {dom:1},
+    salas: [{nombre:"Cines Embajadores", horarios:"Dom 2 VOSE: 20:30", nota:"Espacio Queer — séance avancée, sortie générale prévue Golem Madrid le 28/08"}]
+  },
+  {
+    titulo: "2001: una odisea del espacio",
+    tituloOrig: "2001: A Space Odyssey",
+    director: "Stanley Kubrick",
+    duracion: "139 min (1968)",
+    dias: {dom:1},
+    salas: [{nombre:"Cines Embajadores", horarios:"Dom 2 VOSE: 20:30", nota:"Ciclo Clásicos Veraniegos"}]
+  },
+  // Filmoteca — ciclos avec films spécifiques
+  {
+    titulo: "Tratamiento de shock",
+    tituloOrig: "Traitement de choc",
+    director: "Alain Jessua",
+    duracion: "1973",
+    esFR: true,
+    dias: {mar:1},
+    salas: [{nombre:"Filmoteca — Cine Doré", horarios:"Mar 28: 18:00 · Sala 1", nota:"Ciclo Gótico Mediterráneo"}]
+  },
+  {
+    titulo: "Aniceto",
+    director: "Leonardo Favio",
+    duracion: "2008",
+    esVOesp: true,
+    dias: {mar:1},
+    salas: [{nombre:"Filmoteca — Cine Doré", horarios:"Mar 28: 20:30 · Sala 1", nota:"Ciclo Leonardo Favio"}]
+  },
+  {
+    titulo: "The Astonished Heart",
+    director: "Terence Fisher",
+    duracion: "1950",
+    dias: {mie:1},
+    salas: [{nombre:"Filmoteca — Cine Doré", horarios:"Mié 29: 18:00 · Sala 1", nota:"Ciclo Cine británico postguerra"}]
+  },
+  {
+    titulo: "El ojo del huracán",
+    director: "José María Forqué",
+    duracion: "1971",
+    esVOesp: true,
+    dias: {mie:1},
+    salas: [{nombre:"Filmoteca — Cine Doré", horarios:"Mié 29: 20:30 · Sala 1", nota:"Ciclo Gótico Mediterráneo"}]
+  },
+  {
+    titulo: "Viridiana",
+    director: "Luis Buñuel",
+    duracion: "1961",
+    esVOesp: true,
+    dias: {mie:1},
+    salas: [{nombre:"Filmoteca — Cine Doré", horarios:"Mié 29: 22:00 · Sala de verano (agotado en web, ver taquilla)", nota:"Semana Cine Mexicano - Silvia Pinal"}]
+  },
+  {
+    titulo: "Eugenie (Historia de una perversión)",
+    director: "Jesús Franco",
+    duracion: "1980",
+    dias: {jue:1},
+    salas: [{nombre:"Filmoteca — Cine Doré", horarios:"Jue 30: 18:00 · Sala 1", nota:"Ciclo Gótico Mediterráneo"}]
+  },
+  {
+    titulo: "Mujeres en la calle",
+    tituloOrig: "Turn the Key Softly",
+    director: "Jack Lee",
+    duracion: "1953",
+    dias: {jue:1},
+    salas: [{nombre:"Filmoteca — Cine Doré", horarios:"Jue 30: 20:30 · Sala 1", nota:"Ciclo Cine británico postguerra"}]
+  },
+  {
+    titulo: "El viejo roble",
+    tituloOrig: "The Old Oak",
+    director: "Ken Loach",
+    duracion: "2023",
+    dias: {jue:1},
+    salas: [{nombre:"Filmoteca — Cine Doré", horarios:"Jue 30: 22:00 · Sala de verano", nota:"Ciclo Ken Loach"}]
+  }
+];
+
+const proximamente = [
+  // Golem — con nacionalidad clara
+  {
+    titulo: "La última ronda en Venecia",
+    tituloOrig: "Le città di pianura",
+    director: "Francesco Sossai",
+    fechaEstreno: "31 julio 2026",
+    nacionalidad: "Italia",
+    salas: ["Golem Madrid"]
+  },
+  {
+    titulo: "El amor que permanece",
+    tituloOrig: "Ástin sem eftir er",
+    director: "Hlynur Pálmason",
+    fechaEstreno: "7 agosto 2026",
+    nacionalidad: "Islandia",
+    salas: ["Golem Madrid"]
+  },
+  {
+    titulo: "Labyrinth",
+    fechaEstreno: "7 agosto 2026",
+    salas: ["Cines Verdi"]
+  },
+  {
+    titulo: "Palestina 36",
+    tituloOrig: "Palestine 36",
+    director: "Annemarie Jacir",
+    fechaEstreno: "14 agosto 2026",
+    nacionalidad: "UK-Francia-Palestina",
+    esFR: true,
+    salas: ["Golem Madrid"]
+  },
+  {
+    titulo: "Vivir la tierra",
+    tituloOrig: "Sheng xi zhi di",
+    director: "Huo Meng",
+    fechaEstreno: "14 agosto 2026",
+    nacionalidad: "China",
+    salas: ["Golem Madrid"]
+  },
+  {
+    titulo: "Prometido el cielo",
+    tituloOrig: "Promis le ciel",
+    director: "Erige Sehiri",
+    fechaEstreno: "21 agosto 2026",
+    nacionalidad: "Francia-Túnez-Qatar",
+    esFR: true,
+    salas: ["Golem Madrid"]
+  },
+  {
+    titulo: "El ser querido",
+    director: "Rodrigo Sorogoyen",
+    fechaEstreno: "26 agosto 2026",
+    nacionalidad: "España-Francia",
+    esVOesp: true,
+    salas: ["Golem Madrid", "Cines Verdi", "Cines Embajadores"]
+  },
+  {
+    titulo: "La constelación del perro",
+    tituloOrig: "The Dog Stars",
+    director: "Ridley Scott",
+    fechaEstreno: "26 agosto 2026",
+    nacionalidad: "USA",
+    salas: ["Golem Madrid"]
+  },
+  {
+    titulo: "Erupcja",
+    director: "Pete Ohs",
+    fechaEstreno: "28 agosto 2026",
+    nacionalidad: "USA",
+    salas: ["Golem Madrid"]
+  },
+  {
+    titulo: "Cronos",
+    director: "Fernando González Molina",
+    fechaEstreno: "4 septiembre 2026",
+    nacionalidad: "España",
+    esVOesp: true,
+    salas: ["Golem Madrid"]
+  },
+  {
+    titulo: "Superman mexicano: Mágico",
+    director: "Ángel Rodríguez Vázquez",
+    fechaEstreno: "4 septiembre 2026",
+    esVOesp: true,
+    salas: ["Cine Paz"]
+  },
+  {
+    titulo: "La naranja mecánica",
+    fechaEstreno: "17 septiembre 2026",
+    salas: ["Cines Verdi"], nota: "Reposición"
+  },
+  {
+    titulo: "La bola negra",
+    director: "Javier Calvo y Javier Ambrossi",
+    fechaEstreno: "25 septiembre 2026",
+    nacionalidad: "España",
+    esVOesp: true,
+    salas: ["Golem Madrid"]
+  },
+  {
+    titulo: "Gurú",
+    director: "Yann Gozlan",
+    fechaEstreno: "6 noviembre 2026",
+    nacionalidad: "Francia",
+    esFR: true,
+    salas: ["Golem Madrid"]
+  },
+  // Cine Paz — ópera + documentales especiales
+  {
+    titulo: "Opera Summer: Otello",
+    director: "Giuseppe Verdi",
+    fechaEstreno: "6 agosto 2026",
+    salas: ["Cine Paz"], nota: "Estreno · sesión única"
+  },
+  {
+    titulo: "Goya. El ojo que escucha",
+    director: "José Luis López-Linares",
+    fechaEstreno: "13 agosto 2026",
+    salas: ["Cine Paz"]
+  },
+  {
+    titulo: "Opera Summer: Andrea Chénier",
+    director: "Umberto Giordano",
+    fechaEstreno: "20 agosto 2026",
+    salas: ["Cine Paz"], nota: "Estreno · sesión única"
+  },
+  {
+    titulo: "Velázquez, el poder y el arte",
+    director: "José Manuel Gómez Vidal",
+    fechaEstreno: "27 agosto 2026",
+    salas: ["Cine Paz"]
+  },
+  {
+    titulo: "Opera Summer: Carmen",
+    director: "Georges Bizet",
+    fechaEstreno: "3 septiembre 2026",
+    esFR: true,
+    salas: ["Cine Paz"], nota: "Ópera francesa"
+  }
+];
+
+// ============ RENDERING ============
+function renderFilm(f) {
+  const badges = [];
+  if (f.esFR) badges.push('<span class="badge fr">🇫🇷 FR</span>');
+  if (f.esVOesp) badges.push('<span class="badge voesp">VO ESP</span>');
+  if (f.clasif) badges.push(`<span class="badge classif">${f.clasif}</span>`);
+
+  const posterHTML = f.poster
+    ? `<img class="poster" src="${f.poster}" alt="${f.titulo}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="poster-placeholder" style="display:none">${f.titulo}</div>`
+    : `<div class="poster-placeholder">${f.titulo}</div>`;
+
+  let sessionsHTML = '';
+  if (f.salas && f.salas.length) {
+    sessionsHTML = '<div class="sessions">' + f.salas.map(s => `
+      <div class="venue">
+        <div class="venue-name">${s.nombre}</div>
+        <div class="venue-times">${s.horarios || ''}</div>
+        ${s.nota ? `<div class="venue-note">${s.nota}</div>` : ''}
+      </div>`).join('') + '</div>';
+  }
+
+  return `
+    <article class="film-card" data-titulo="${(f.titulo || '').toLowerCase()}" data-director="${(f.director || '').toLowerCase()}"
+             data-fr="${f.esFR?1:0}" data-esp="${f.esVOesp?1:0}" data-dias="${Object.keys(f.dias||{}).join(',')}">
+      <div class="poster-wrap">
+        ${posterHTML}
+        <div class="badges">${badges.join('')}</div>
+        <button class="fav-btn" aria-label="Favorito" data-fav="${(f.titulo||'').replace(/"/g,'')}">★</button>
+      </div>
+      <div class="film-body">
+        <div class="film-title">${f.titulo}${f.tituloOrig ? `<span class="orig">${f.tituloOrig}</span>` : ''}</div>
+        <div class="film-meta">
+          ${f.director ? `<span class="director">${f.director}</span>` : ''}
+          ${f.duracion ? `<span>· ${f.duracion}</span>` : ''}
+        </div>
+        ${sessionsHTML}
+      </div>
+    </article>`;
+}
+
+function renderProx(f) {
+  const badges = [];
+  if (f.esFR) badges.push('<span class="badge fr">🇫🇷 FR</span>');
+  if (f.esVOesp) badges.push('<span class="badge voesp">VO ESP</span>');
+
+  return `
+    <article class="film-card" data-titulo="${(f.titulo||'').toLowerCase()}" data-director="${(f.director||'').toLowerCase()}"
+             data-fr="${f.esFR?1:0}" data-esp="${f.esVOesp?1:0}" data-dias="all">
+      <div class="poster-wrap">
+        <div class="poster-placeholder">${f.titulo}</div>
+        <div class="badges">${badges.join('')}</div>
+        <button class="fav-btn" aria-label="Favorito" data-fav="prox-${(f.titulo||'').replace(/"/g,'')}">★</button>
+      </div>
+      <div class="film-body">
+        <div class="film-title">${f.titulo}${f.tituloOrig ? `<span class="orig">${f.tituloOrig}</span>` : ''}</div>
+        <div class="film-meta">
+          ${f.director ? `<span class="director">${f.director}</span>` : ''}
+          ${f.nacionalidad ? `<span>· ${f.nacionalidad}</span>` : ''}
+        </div>
+        <div style="margin-top:8px"><span class="release-date">${f.fechaEstreno || 'Fecha por confirmar'}</span></div>
+        ${f.salas ? `<div class="venues-list">Anunciada en: ${f.salas.join(', ')}</div>` : ''}
+        ${f.nota ? `<div class="venue-note" style="margin-top:6px">${f.nota}</div>` : ''}
+      </div>
+    </article>`;
+}
+
+document.getElementById('films-cartelera').innerHTML = cartelera.map(renderFilm).join('');
+document.getElementById('films-prox').innerHTML = proximamente.map(renderProx).join('');
+document.getElementById('count-cartelera').textContent = cartelera.length;
+document.getElementById('count-prox').textContent = proximamente.length;
+
+// ============ INTERACCIONES ============
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    applyFilters();
+  });
+});
+
+// Day filter (single choice)
+document.querySelectorAll('.chip[data-day]').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip[data-day]').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    applyFilters();
+  });
+});
+
+// FR / Fav filter (toggle)
+document.querySelectorAll('.chip[data-filter]').forEach(chip => {
+  chip.addEventListener('click', () => {
+    chip.classList.toggle('active');
+    applyFilters();
+  });
+});
+
+// Search
+document.getElementById('search-input').addEventListener('input', applyFilters);
+
+// Favoritos (localStorage)
+const FAVKEY = 'cartelera_favs_v1';
+const favs = new Set(JSON.parse(localStorage.getItem(FAVKEY) || '[]'));
+document.querySelectorAll('.fav-btn').forEach(btn => {
+  const id = btn.dataset.fav;
+  if (favs.has(id)) btn.classList.add('on');
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('on');
+    if (btn.classList.contains('on')) favs.add(id); else favs.delete(id);
+    localStorage.setItem(FAVKEY, JSON.stringify([...favs]));
+    applyFilters();
+  });
+});
+
+function applyFilters() {
+  const activeTab = document.querySelector('.tab.active').dataset.tab;
+  const activeDay = document.querySelector('.chip[data-day].active').dataset.day;
+  const filterFR = document.querySelector('.chip[data-filter="fr"]').classList.contains('active');
+  const filterESP = document.querySelector('.chip[data-filter="esp"]').classList.contains('active');
+  const filterFav = document.querySelector('.chip[data-filter="fav"]').classList.contains('active');
+  const searchQ = document.getElementById('search-input').value.toLowerCase().trim();
+
+  const panelId = activeTab === 'cartelera' ? 'panel-cartelera' : 'panel-proximamente';
+  const cards = document.querySelectorAll('#' + panelId + ' .film-card');
+  let visible = 0;
+  cards.forEach(card => {
+    let show = true;
+    if (filterFR && card.dataset.fr !== '1') show = false;
+    if (filterESP && card.dataset.esp !== '1') show = false;
+    if (filterFav) {
+      const favBtn = card.querySelector('.fav-btn');
+      if (!favBtn.classList.contains('on')) show = false;
+    }
+    if (activeDay !== 'all' && activeTab === 'cartelera') {
+      const dias = card.dataset.dias.split(',');
+      if (!dias.includes(activeDay)) show = false;
+    }
+    if (searchQ) {
+      const t = card.dataset.titulo, d = card.dataset.director;
+      if (!t.includes(searchQ) && !d.includes(searchQ)) show = false;
+    }
+    card.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+  const noRes = document.getElementById(activeTab === 'cartelera' ? 'no-results-cartelera' : 'no-results-prox');
+  noRes.style.display = visible === 0 ? 'block' : 'none';
+}
+</script>
+
+</body>
+</html>
